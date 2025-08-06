@@ -1,0 +1,42 @@
+<!-- templates/inventory/category_list.html -->
+{% extends 'base.html' %}
+
+{% block title %}Categories{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Categories</h1>
+    <div class="header-actions">
+        <a href="{% url 'category_create' %}" class="btn btn-primary">Add Category</a>
+    </div>
+</div>
+
+<div class="cards-container">
+    {% for category in categories %}
+    <div class="category-card">
+        <div class="category-header">
+            <h3>{{ category.name }}</h3>
+            <div class="category-stats">
+                <span class="item-count">{{ category.item_set.count }} items</span>
+            </div>
+        </div>
+        
+        {% if category.description %}
+        <div class="category-description">
+            <p>{{ category.description }}</p>
+        </div>
+        {% endif %}
+        
+        <div class="category-actions">
+            <a href="{% url 'item_list' %}?category={{ category.id }}" class="btn btn-small btn-outline">View Items</a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="no-data-message">
+        <h3>No categories found</h3>
+        <p>Start by adding your first category to organize your inventory items.</p>
+        <a href="{% url 'category_create' %}" class="btn btn-primary">Add Category</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

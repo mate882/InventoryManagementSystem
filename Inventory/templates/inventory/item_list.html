@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Items - Inventory Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-between align-center mb-3">
+    <div>
+        <h1 class="card-title">Items</h1>
+        <p class="text-muted">Manage your inventory items</p>
+    </div>
+    <a href="{% url 'item_create' %}" class="btn btn-primary">Add New Item</a>
+</div>
+
+<!-- Filters -->
+<div class="filters">
+    <form method="get" class="filter-row">
+        <div class="form-group">
+            <label class="form-label">Search</label>
+            <input type="text" name="search" class="form-control" placeholder="Search by name, SKU, or description" value="{{ search }}">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Category</label>
+            <select name="category" class="form-control">
+                <option value="">All Categories</option>
+                {% for category in categories %}
+                <option value="{{ category.pk }}" {% if category_filter == category.pk|stringformat:"s" %}selected{% endif %}>
+                    {{ category.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Stock Status</label>
+            <select name="low_stock" class="form-control">
+                <option value="">All Items</option>
+                <option value="1" {% if low_stock %}selected{% endif %}>Low Stock Only</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">&nbsp;</label>
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </div>
+    </form>
+</div>
+
+<!-- Items Table -->
+<div class="card">
+    {% if page_obj.object_list %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Item Details</th>
+                    <th>Category</th>
+                    <th>Supplier</th>
+                    <th>Stock</th>
+                    <th>Price</th>
+                    <th>Total Value</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in page_obj %}
+                <tr>
+                    <td>
+                        <div>
+                            <strong>{{ item.name }}</strong><br>
+                            <small class="text-muted">{{ item.sku }}</small>
+                            {% if item.description %}
+                                <br><small class="text-muted">{{ item.description|truncatechars:50 }}</small>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        {% if item.category %}
+                            <span class="badge badge-info">{{ item.category.name }}</span>
+                        {% else %}
+                            <span class="text-muted">No Category</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.supplier %}
+                            <a href="{% url 'supplier_detail' item.supplier.pk %}">{{ item.supplier.name }}</a>
+                        {% else %}
+                            <span class="text-muted">No Supplier</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ item.current_stock }}
+                        <br><small class="text-muted">Min: {{ item.minimum_threshold }}</small>
+                    </td>
+                    <td>${{ item.unit_price }}</td>
+                    <td>${{ item.total_value|floatformat:2 }}</td>
+                    <td>
+                        {% if item.is_low_stock %}
+                            <span class="badge badge-warning">Low Stock</span>
+                        {% else %}
+                            <span class="badge badge-success">In Stock</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{% url 'item_detail' item.pk %}" class="btn btn-sm btn-primary">View</a>
+                            <a href="{% url 'item_edit' item.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{% url 'item_delete' item.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?{% if search %}search={{ search }}&{% endif %}{% if category_filter %}category={{ category_filter }}&{% endif %}{% if low_stock %}low_stock={{ low_stock }}&{% endif %}page=1">First</a>
+            <a href="?{% if search %}search={{ search }}&{% endif %}{% if category_filter %}category={{ category_filter }}&{% endif %}{% if low_stock %}low_stock={{ low_stock }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+        {% endif %}
+
+        <span class="current">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?{% if search %}search={{ search }}&{% endif %}{% if category_filter %}category={{ category_filter }}&{% endif %}{% if low_stock %}low_stock={{ low_stock }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+            <a href="?{% if search %}search={{ search }}&{% endif %}{% if category_filter %}category={{ category_filter }}&{% endif %}{% if low_stock %}low_stock={{ low_stock }}&{% endif %}page={{ page_obj.paginator.num_pages }}">Last</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center text-muted" style="padding: 3rem;">
+        <h3>No items found</h3>
+        <p>{% if search or category_filter or low_stock %}No items match your filter criteria.{% else %}You haven't added any items yet.{% endif %}</p>
+        <a href="{% url 'item_create' %}" class="btn btn-primary">Add Your First Item</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

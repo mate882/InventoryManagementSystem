@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Suppliers - Inventory Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-between align-center mb-3">
+    <div>
+        <h1 class="card-title">Suppliers</h1>
+        <p class="text-muted">Manage your suppliers</p>
+    </div>
+    <a href="{% url 'supplier_create' %}" class="btn btn-primary">Add New Supplier</a>
+</div>
+
+<!-- Search Filter -->
+<div class="filters">
+    <form method="get" class="filter-row">
+        <div class="form-group">
+            <label class="form-label">Search</label>
+            <input type="text" name="search" class="form-control" placeholder="Search by name or email" value="{{ search }}">
+        </div>
+        <div class="form-group">
+            <label class="form-label">&nbsp;</label>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+    </form>
+</div>
+
+<!-- Suppliers Table -->
+<div class="card">
+    {% if page_obj.object_list %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Supplier Details</th>
+                    <th>Contact Information</th>
+                    <th>Address</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for supplier in page_obj %}
+                <tr>
+                    <td>
+                        <div>
+                            <strong>{{ supplier.name }}</strong>
+                        </div>
+                    </td>
+                    <td>
+                        {% if supplier.email %}
+                            <div><strong>Email:</strong> <a href="mailto:{{ supplier.email }}">{{ supplier.email }}</a></div>
+                        {% endif %}
+                        {% if supplier.phone %}
+                            <div><strong>Phone:</strong> <a href="tel:{{ supplier.phone }}">{{ supplier.phone }}</a></div>
+                        {% endif %}
+                        {% if not supplier.email and not supplier.phone %}
+                            <span class="text-muted">No contact info</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if supplier.address %}
+                            {{ supplier.address|truncatechars:100 }}
+                        {% else %}
+                            <span class="text-muted">No address</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ supplier.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{% url 'supplier_detail' supplier.pk %}" class="btn btn-sm btn-primary">View</a>
+                            <a href="{% url 'supplier_edit' supplier.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{% url 'supplier_delete' supplier.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?{% if search %}search={{ search }}&{% endif %}page=1">First</a>
+            <a href="?{% if search %}search={{ search }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+        {% endif %}
+
+        <span class="current">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?{% if search %}search={{ search }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+            <a href="?{% if search %}search={{ search }}&{% endif %}page={{ page_obj.paginator.num_pages }}">Last</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center text-muted" style="padding: 3rem;">
+        <h3>No suppliers found</h3>
+        <p>{% if search %}No suppliers match your search criteria.{% else %}You haven't added any suppliers yet.{% endif %}</p>
+        <a href="{% url 'supplier_create' %}" class="btn btn-primary">Add Your First Supplier</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

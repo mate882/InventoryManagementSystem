@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ supplier.name }} - Inventory Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-between align-center mb-3">
+    <div>
+        <h1 class="card-title">{{ supplier.name }}</h1>
+        <p class="text-muted">Supplier Details</p>
+    </div>
+    <div class="btn-group">
+        <a href="{% url 'supplier_edit' supplier.pk %}" class="btn btn-warning">Edit Supplier</a>
+        <a href="{% url 'supplier_delete' supplier.pk %}" class="btn btn-danger">Delete Supplier</a>
+    </div>
+</div>
+
+<!-- Supplier Information -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Supplier Information</h2>
+    </div>
+    
+    <div class="filter-row">
+        <div class="form-group">
+            <label class="form-label">Name</label>
+            <p>{{ supplier.name }}</p>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Email</label>
+            <p>
+                {% if supplier.email %}
+                    <a href="mailto:{{ supplier.email }}">{{ supplier.email }}</a>
+                {% else %}
+                    <span class="text-muted">No email provided</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Phone</label>
+            <p>
+                {% if supplier.phone %}
+                    <a href="tel:{{ supplier.phone }}">{{ supplier.phone }}</a>
+                {% else %}
+                    <span class="text-muted">No phone provided</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label">Address</label>
+        <p>{{ supplier.address|default:"No address provided" }}</p>
+    </div>
+
+    <div class="filter-row">
+        <div class="form-group">
+            <label class="form-label">Created</label>
+            <p>{{ supplier.created_at|date:"M d, Y H:i" }}</p>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Last Updated</label>
+            <p>{{ supplier.updated_at|date:"M d, Y H:i" }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Supplier Items -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Items from this Supplier</h2>
+        <p class="text-muted">Products supplied by {{ supplier.name }}</p>
+    </div>
+    
+    {% if items %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Current Stock</th>
+                    <th>Unit Price</th>
+                    <th>Total Value</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>
+                        <div>
+                            <strong>{{ item.name }}</strong><br>
+                            <small class="text-muted">{{ item.sku }}</small>
+                        </div>
+                    </td>
+                    <td>
+                        {% if item.category %}
+                            <span class="badge badge-info">{{ item.category.name }}</span>
+                        {% else %}
+                            <span class="text-muted">No Category</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.current_stock }}</td>
+                    <td>${{ item.unit_price }}</td>
+                    <td>${{ item.total_value|floatformat:2 }}</td>
+                    <td>
+                        {% if item.is_low_stock %}
+                            <span class="badge badge-warning">Low Stock</span>
+                        {% else %}
+                            <span class="badge badge-success">In Stock</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{% url 'item_detail' item.pk %}" class="btn btn-sm btn-primary">View</a>
+                            <a href="{% url 'item_edit' item.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ items.count }}</div>
+            <div class="stat-label">Total Items</div>
+        </div>
+        <div class="stat-card success">
+            <div class="stat-value">${{ items|sum_total_value|floatformat:2 }}</div>
+            <div class="stat-label">Total Inventory Value</div>
+        </div>
+        <div class="stat-card {% if items|low_stock_count > 0 %}warning{% else %}info{% endif %}">
+            <div class="stat-value">{{ items|low_stock_count }}</div>
+            <div class="stat-label">Low Stock Items</div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="text-center text-muted" style="padding: 2rem;">
+        <p>No items found for this supplier.</p>
+        <a href="{% url 'item_create' %}" class="btn btn-primary">Add Item</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Back Button -->
+<div class="text-center">
+    <a href="{% url 'supplier_list' %}" class="btn btn-secondary">Back to Suppliers List</a>
+</div>
+{% endblock %}

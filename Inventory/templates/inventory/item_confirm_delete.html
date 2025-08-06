@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Item - Inventory Management{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">Delete Item</h1>
+        <p class="text-danger">This action cannot be undone!</p>
+    </div>
+
+    <div class="mb-3">
+        <h3>Are you sure you want to delete this item?</h3>
+        <div class="card" style="background: #f8f9fa; border-left: 4px solid #dc3545;">
+            <div class="filter-row">
+                <div class="form-group">
+                    <strong>Name:</strong> {{ item.name }}
+                </div>
+                <div class="form-group">
+                    <strong>SKU:</strong> {{ item.sku }}
+                </div>
+            </div>
+            {% if item.description %}
+            <div class="form-group">
+                <strong>Description:</strong> {{ item.description }}
+            </div>
+            {% endif %}
+            <div class="filter-row">
+                <div class="form-group">
+                    <strong>Current Stock:</strong> {{ item.current_stock }}
+                </div>
+                <div class="form-group">
+                    <strong>Unit Price:</strong> ${{ item.unit_price }}
+                </div>
+                <div class="form-group">
+                    <strong>Total Value:</strong> ${{ item.total_value|floatformat:2 }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-warning">
+        <strong>Warning:</strong> Deleting this item will also remove all associated stock movement records. This action is permanent and cannot be reversed.
+    </div>
+
+    <form method="post" class="d-flex justify-between">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Delete Item</button>
+        <a href="{% url 'item_detail' item.pk %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ item.name }} - Inventory Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-between align-center mb-3">
+    <div>
+        <h1 class="card-title">{{ item.name }}</h1>
+        <p class="text-muted">SKU: {{ item.sku }}</p>
+    </div>
+    <div class="btn-group">
+        <a href="{% url 'item_edit' item.pk %}" class="btn btn-warning">Edit Item</a>
+        <a href="{% url 'stock_movement_create' %}?item={{ item.pk }}" class="btn btn-success">Add Stock Movement</a>
+        <a href="{% url 'item_delete' item.pk %}" class="btn btn-danger">Delete Item</a>
+    </div>
+</div>
+
+<!-- Item Details -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Item Information</h2>
+    </div>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ item.current_stock }}</div>
+            <div class="stat-label">Current Stock</div>
+        </div>
+        <div class="stat-card {% if item.is_low_stock %}warning{% else %}success{% endif %}">
+            <div class="stat-value">{{ item.minimum_threshold }}</div>
+            <div class="stat-label">Minimum Threshold</div>
+        </div>
+        <div class="stat-card info">
+            <div class="stat-value">${{ item.unit_price }}</div>
+            <div class="stat-label">Unit Price</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">${{ item.total_value|floatformat:2 }}</div>
+            <div class="stat-label">Total Value</div>
+        </div>
+    </div>
+
+    <div class="filter-row">
+        <div class="form-group">
+            <label class="form-label">Description</label>
+            <p>{{ item.description|default:"No description provided" }}</p>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Category</label>
+            <p>
+                {% if item.category %}
+                    <span class="badge badge-info">{{ item.category.name }}</span>
+                {% else %}
+                    <span class="text-muted">No category assigned</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Supplier</label>
+            <p>
+                {% if item.supplier %}
+                    <a href="{% url 'supplier_detail' item.supplier.pk %}">{{ item.supplier.name }}</a>
+                {% else %}
+                    <span class="text-muted">No supplier assigned</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Status</label>
+            <p>
+                {% if item.is_low_stock %}
+                    <span class="badge badge-warning">Low Stock</span>
+                {% else %}
+                    <span class="badge badge-success">In Stock</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="filter-row">
+        <div class="form-group">
+            <label class="form-label">Created</label>
+            <p>{{ item.created_at|date:"M d, Y H:i" }}</p>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Last Updated</label>
+            <p>{{ item.updated_at|date:"M d, Y H:i" }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Stock Movements History -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Recent Stock Movements</h2>
+        <p class="text-muted">Last 10 stock movements for this item</p>
+    </div>
+    {% if movements %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Quantity</th>
+                    <th>Notes</th>
+                    <th>Created By</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for movement in movements %}
+                <tr>
+                    <td>{{ movement.created_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        {% if movement.movement_type == 'IN' %}
+                            <span class="badge badge-success">Stock In</span>
+                        {% else %}
+                            <span class="badge badge-danger">Stock Out</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ movement.quantity }}</td>
+                    <td>{{ movement.notes|default:"No notes" }}</td>
+                    <td>{{ movement.created_by }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center text-muted" style="padding: 2rem;">
+        <p>No stock movements recorded for this item yet.</p>
+    </div>
+    {% endif %}
+    <div class="text-center">
+        <a href="{% url 'stock_movement_list' %}?item={{ item.pk }}" class="btn btn-primary">View All Movements</a>
+    </div>
+</div>
+
+<!-- Back Button -->
+<div class="text-center">
+    <a href="{% url 'item_list' %}" class="btn btn-secondary">Back to Items List</a>
+</div>
+{% endblock %}
